@@ -9,7 +9,7 @@ SS处理器使用Shadowsocks协议进行数据交互，接收并处理客户端�
 GOST对shadowsocks的支持是基于[shadowsocks/shadowsocks-go](https://github.com/shadowsocks/shadowsocks-go)和[shadowsocks/go-shadowsocks2](https://github.com/shadowsocks/go-shadowsocks2)库。
 
 !!! tip "可选加密"
-    Shadowsocks的加密是可选的，当不设置加密信息时，采用明文传输。如果需要显式使用无加密模式，可以指定 `none` 密码（详见下方 `none` / `dummy` 密码模式）。
+    从 GOST v3.3.0 起，SS 处理器必须设置 `auth`。如需无加密传输，请显式指定 `none` 或 `dummy` 密码（详见下文）。
 
 === "命令行"
     ```
@@ -35,7 +35,9 @@ GOST对shadowsocks的支持是基于[shadowsocks/shadowsocks-go](https://github.
 :    请求数据读取超时时长
 
 !!! note "`none` / `dummy` 密码模式 (v3.3.0+)"
-    GOST 支持 `none` 和 `dummy` 密码模式（大小写不敏感），用于调试、测试和兼容性场景。此模式使用标准的 SS AEAD 协议帧格式（2字节长度前缀 + salt + 目标地址），但不进行实际的数据加密。
+    GOST 支持 `none` 和 `dummy` 密码模式（大小写不敏感），用于调试、测试和互通场景。包含[线路格式修复（go-gost/x#195）](https://github.com/go-gost/x/pull/195) 的版本使用 Shadowsocks 明文格式，不包含 AEAD 的 salt 或长度帧封装。
+
+    旧版 GOST 实现（包括 v3.3.3）使用无加密的 AEAD 帧封装，与修正后的线路格式不兼容。请同时升级 GOST 客户端和服务端；配置语法不变。
 
     === "命令行（TCP）"
         ```

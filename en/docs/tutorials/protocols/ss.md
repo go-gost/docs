@@ -45,9 +45,12 @@ GOST's support for shadowsocks is based on the [shadowsocks/shadowsocks-go](http
 
 :material-tag: 3.3.0
 
-GOST 3.3.0 adapted to [go-shadowsocks2 v0.1.3](https://github.com/go-gost/go-shadowsocks2/releases/tag/v0.1.3), and the SS handler and connector **require auth to be set**. For scenarios where you only need protocol framing without data encryption (debugging, testing, legacy compatibility, or when pairing with external TLS), use the `none` or `dummy` cipher.
+GOST 3.3.0 adapted to [go-shadowsocks2 v0.1.3](https://github.com/go-gost/go-shadowsocks2/releases/tag/v0.1.3), and the SS handler and connector **require auth to be set**. For unencrypted Shadowsocks transport (for example, for debugging, testing, interoperability, or when using an external TLS channel), use the `none` or `dummy` cipher.
 
-This mode preserves the standard SS AEAD wire framing (2-byte length prefix + salt + target address) but skips the actual data encryption/decryption step.
+Versions that include the [wire-format fix (go-gost/x#195)](https://github.com/go-gost/x/pull/195) use the plaintext Shadowsocks wire format. For TCP, the initial destination address is followed by the raw byte stream. For native UDP, each packet contains an address followed by the payload. Neither uses an AEAD salt or AEAD length framing.
+
+!!! warning "Wire-format change"
+    Earlier GOST implementations of `none` / `dummy` (including v3.3.3) retained the unencrypted AEAD framing. They are not wire-compatible with the corrected implementation, for either TCP or UDP. Upgrade both GOST endpoints together when switching to a version containing this fix. The `none` / `dummy` configuration syntax remains unchanged; encrypted cipher modes and TAP framing are unaffected.
 
 === "CLI (TCP)"
     ```bash
