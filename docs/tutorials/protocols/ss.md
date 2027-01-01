@@ -43,9 +43,12 @@ GOST对shadowsocks的支持基于[shadowsocks/shadowsocks-go](https://github.com
 
 :material-tag: 3.3.0
 
-GOST 3.3.0 适配了 [go-shadowsocks2 v0.1.3](https://github.com/go-gost/go-shadowsocks2/releases/tag/v0.1.3)，SS 处理器和连接器**必须设置认证信息**。对于仅需要协议帧封装但不需要数据加密的场景（如调试、测试、兼容旧版、或配合外部 TLS 加密使用），可使用 `none` 或 `dummy` 密码。
+GOST 3.3.0 适配了 [go-shadowsocks2 v0.1.3](https://github.com/go-gost/go-shadowsocks2/releases/tag/v0.1.3)，SS 处理器和连接器**必须设置认证信息**。对于不需要数据加密的场景（如调试、测试、与其他实现互通，或配合外部 TLS 加密使用），可使用 `none` 或 `dummy` 密码。
 
-此模式并非简单的明文传输，而是保留了标准的 SS AEAD 协议帧格式（2字节长度前缀 + salt + 目标地址），只是跳过了实际的数据加密/解密步骤。
+包含[线路格式修复（go-gost/x#195）](https://github.com/go-gost/x/pull/195) 的 GOST 版本使用 Shadowsocks 明文线路格式。TCP 连接先发送目标地址，随后直接传输数据；原生 UDP 的每个数据报包含地址和数据。两者均不使用 AEAD 的 salt 或长度帧封装。
+
+!!! warning "线路格式变更"
+    旧版 GOST 的 `none` / `dummy` 实现（包括 v3.3.3）保留了无加密的 AEAD 帧封装，与修正后的实现在线路格式上不兼容（TCP 和 UDP 均如此）。升级到包含该修复的版本时，请同时升级 GOST 客户端和服务端。`none` / `dummy` 的配置语法不变，加密密码模式及 TAP 的帧封装不受影响。
 
 === "命令行（TCP）"
     ```bash

@@ -38,7 +38,9 @@ SS连接器使用Shadowsocks协议进行数据交互。
 	```
 
 !!! note "`none` / `dummy` Cipher Mode (v3.3.0+)"
-    GOST supports `none` and `dummy` cipher modes (case-insensitive) for debugging, testing, and compatibility. This mode uses the standard SS AEAD wire framing (2-byte length prefix + salt + target address) without actual encryption.
+    GOST supports `none` and `dummy` cipher modes (case-insensitive) for debugging, testing, and interoperability. Versions containing the [wire-format fix (go-gost/x#195)](https://github.com/go-gost/x/pull/195) use plaintext Shadowsocks without AEAD salt or length framing.
+
+    Earlier GOST implementations (including v3.3.3) used unencrypted AEAD framing. The two formats are not wire-compatible. Upgrade both GOST endpoints together; the configuration syntax is unchanged.
 
     === "CLI"
         ```

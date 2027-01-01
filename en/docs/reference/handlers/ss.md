@@ -9,7 +9,7 @@ SS处理器使用Shadowsocks协议进行数据交互，接收并处理客户端�
 GOST对shadowsocks的支持是基于[shadowsocks/shadowsocks-go](https://github.com/shadowsocks/shadowsocks-go)和[shadowsocks/go-shadowsocks2](https://github.com/shadowsocks/go-shadowsocks2)库。
 
 !!! tip "Encryption"
-    Shadowsocks encryption is optional. When no encryption parameters are set, plaintext transmission is used. To explicitly use no encryption while maintaining proper AEAD framing, use the `none` cipher (see below).
+    Since GOST v3.3.0, the SS handler requires `auth` to be set. To use unencrypted transport, explicitly specify the `none` or `dummy` cipher (see below).
 
 === "CLI"
     ```
@@ -35,7 +35,9 @@ GOST对shadowsocks的支持是基于[shadowsocks/shadowsocks-go](https://github.
 :    请求数据读取超时时长
 
 !!! note "`none` / `dummy` Cipher Mode (v3.3.0+)"
-    GOST supports `none` and `dummy` cipher modes (case-insensitive) for debugging, testing, and compatibility. This mode uses the standard SS AEAD wire framing (2-byte length prefix + salt + target address) without actual encryption.
+    GOST supports `none` and `dummy` cipher modes (case-insensitive) for debugging, testing, and interoperability. Versions containing the [wire-format fix (go-gost/x#195)](https://github.com/go-gost/x/pull/195) use plaintext Shadowsocks without AEAD salt or length framing.
+
+    Earlier GOST implementations (including v3.3.3) used unencrypted AEAD framing. The two formats are not wire-compatible. Upgrade both GOST endpoints together; the configuration syntax is unchanged.
 
     === "CLI (TCP)"
         ```
